@@ -14,3 +14,4 @@ reply(404,['message'=>'Endpoint atau metode tidak ditemukan']);
 } catch(Throwable $e) {
 error_log($e->getMessage());
 reply(500,['message'=>'Kesalahan server. Periksa log PHP dan MySQL.']);
+}
