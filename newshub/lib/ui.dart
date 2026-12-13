@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 
 const ink = Color(0xFF14213D);
-const blue = Color(0xFF2563EB);
+const blue = Color.fromARGB(255, 235, 37, 192);
 const paper = Color(0xFFF1F5F9);
 final newsTheme = ThemeData(
   useMaterial3: true,
