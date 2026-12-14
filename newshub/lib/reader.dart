@@ -21,7 +21,7 @@ final names=['Semua',...cats.map((e)=>str(e['name']))];
 final chosen=names.contains(category)?category:'Semua';
 final rows=all.where((a)=>(chosen=='Semua'||a['category']==chosen)&&('${a['title']} ${a['content']}'.toLowerCase().contains(search.toLowerCase()))).toList();
 return RefreshIndicator(onRefresh:refresh,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(18,8,18,30),children:[
-Text(widget.saved?'Koleksi Anda':widget.explore?'Eksplorasi berita':'Wawasan hari ini',style:const TextStyle(fontSize:29,fontWeight:FontWeight.w900,color:ink)),
+Text(widget.saved?'Koleksi Anda':widget.explore?'Eksplorasi berita':'Wawasan hari ini',style:TextStyle(fontSize:29,fontWeight:FontWeight.w900,color:inkOf(context))),
 Text(widget.saved?'Baca kembali berita pilihan Anda.':'Temukan perspektif baru setiap hari.'),const SizedBox(height:18),
 TextField(onChanged:(v)=>setState(()=>search=v),decoration:const InputDecoration(hintText:'Cari berita...',prefixIcon:Icon(Icons.search))),const SizedBox(height:12),
 SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,children:names.map((n)=>Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(n),selected:chosen==n,onSelected:(_)=>setState(()=>category=n)))).toList())),const SizedBox(height:12),
@@ -50,5 +50,5 @@ return ListView(padding:const EdgeInsets.all(20),children:[ArticleBody(a),const 
 }
 class ArticleBody extends StatelessWidget {
 final Json a; const ArticleBody(this.a,{super.key});
-@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(str(a['category']).toUpperCase(),style:const TextStyle(color:blue,fontWeight:FontWeight.bold,letterSpacing:1.5)),const SizedBox(height:12),Text(str(a['title']),style:const TextStyle(fontSize:32,fontWeight:FontWeight.w900,color:ink,height:1.15)),const SizedBox(height:14),Text('${a['author']} • ${a['created_at']}'),const SizedBox(height:18),NewsImage(str(a['image_url']),height:240),const SizedBox(height:20),Text(str(a['content']),style:const TextStyle(fontSize:17,height:1.7)),const SizedBox(height:22)]);
+@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(str(a['category']).toUpperCase(),style:const TextStyle(color:blue,fontWeight:FontWeight.bold,letterSpacing:1.5)),const SizedBox(height:12),Text(str(a['title']),style:TextStyle(fontSize:32,fontWeight:FontWeight.w900,color:inkOf(context),height:1.15)),const SizedBox(height:14),Text('${a['author']} • ${a['created_at']}'),const SizedBox(height:18),NewsImage(str(a['image_url']),height:240),const SizedBox(height:20),Text(str(a['content']),style:const TextStyle(fontSize:17,height:1.7)),const SizedBox(height:22)]);
 }

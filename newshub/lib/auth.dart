@@ -99,10 +99,10 @@ class _AuthPageState extends State<AuthPage> {
                   const SizedBox(height: 30),
                   Text(
                     register ? 'Buat akun baru' : 'Selamat datang',
-                    style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
-                      color: ink,
+                      color: inkOf(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -177,13 +177,13 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                                    Text(
                     'PROYEK PRAKTIKUM  •  FLUTTER + MYSQL',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 10,
                       letterSpacing: 1.2,
-                      color: Colors.black54,
+                      color: mutedOf(context),
                     ),
                   ),
                 ],
