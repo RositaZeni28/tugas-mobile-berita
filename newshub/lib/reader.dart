@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
+import 'sorting.dart';
+
 typedef OpenArticle = Future<void> Function(BuildContext context,int id);
 class ReaderPage extends StatefulWidget {
 final OpenArticle openArticle; final bool explore,saved;
@@ -9,7 +11,7 @@ const ReaderPage({super.key,required this.openArticle,this.explore=false,this.sa
 }
 class _ReaderPageState extends State<ReaderPage> {
 late Future<List<List<Json>>> future;
-String search='',category='Semua';
+String search='',category='Semua',sort='Terbaru';
 @override void initState(){super.initState();reload();}
 void reload(){future=Future.wait([api.list(widget.saved?'bookmarks':'articles'),api.list('categories')]);}
 Future<void> refresh() async {setState(reload); try{await future;}catch(_){} }
@@ -19,12 +21,13 @@ if(s.hasError)return LoadError(s.error!,()=>setState(reload));
 final all=s.data![0], cats=s.data![1];
 final names=['Semua',...cats.map((e)=>str(e['name']))];
 final chosen=names.contains(category)?category:'Semua';
-final rows=all.where((a)=>(chosen=='Semua'||a['category']==chosen)&&('${a['title']} ${a['content']}'.toLowerCase().contains(search.toLowerCase()))).toList();
+final rows=sortArticles(all.where((a)=>(chosen=='Semua'||a['category']==chosen)&&('${a['title']} ${a['content']}'.toLowerCase().contains(search.toLowerCase()))).toList(),sort);
 return RefreshIndicator(onRefresh:refresh,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(18,8,18,30),children:[
 Text(widget.saved?'Koleksi Anda':widget.explore?'Eksplorasi berita':'Wawasan hari ini',style:TextStyle(fontSize:29,fontWeight:FontWeight.w900,color:inkOf(context))),
 Text(widget.saved?'Baca kembali berita pilihan Anda.':'Temukan perspektif baru setiap hari.'),const SizedBox(height:18),
 TextField(onChanged:(v)=>setState(()=>search=v),decoration:const InputDecoration(hintText:'Cari berita...',prefixIcon:Icon(Icons.search))),const SizedBox(height:12),
 SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,children:names.map((n)=>Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(n),selected:chosen==n,onSelected:(_)=>setState(()=>category=n)))).toList())),const SizedBox(height:12),
+SortDropdown(value:sort,onChanged:(v)=>setState(()=>sort=v)),const SizedBox(height:12),
 if(rows.isEmpty)const Padding(padding:EdgeInsets.all(30),child:Center(child:Text('Tidak ada berita.'))),
 if(rows.isNotEmpty && !widget.explore && !widget.saved)...[const Text('TOP STORY',style:TextStyle(fontWeight:FontWeight.bold,letterSpacing:2,color:blue)),NewsCard(rows.first,()=>open(rows.first),featured:true),const SizedBox(height:18),const Text('Berita lainnya',style:TextStyle(fontSize:21,fontWeight:FontWeight.bold))],
 ...rows.skip(rows.isNotEmpty&&!widget.explore&&!widget.saved?1:0).map((a)=>NewsCard(a,()=>open(a)))
