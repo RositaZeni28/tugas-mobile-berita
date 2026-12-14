@@ -1,27 +1,54 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'settings.dart';
 
 const ink = Color(0xFF14213D);
 const blue = Color.fromARGB(255, 235, 37, 192);
 const paper = Color(0xFFF1F5F9);
-final newsTheme = ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(seedColor: blue),
-  scaffoldBackgroundColor: paper,
-  appBarTheme: const AppBarTheme(backgroundColor: paper, foregroundColor: ink),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-  ),
-);
+const _darkBg = Color(0xFF0F172A);
+const _darkCard = Color(0xFF1E293B);
+
+/// Membuat tema terang atau gelap dari satu fungsi yang sama.
+ThemeData buildTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final bg = dark ? _darkBg : paper;
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: brightness),
+    scaffoldBackgroundColor: bg,
+    appBarTheme: AppBarTheme(
+      backgroundColor: bg,
+      foregroundColor: dark ? Colors.white : ink,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: dark ? _darkCard : Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+    ),
+  );
+}
+
+/// Mengecek apakah tema yang sedang aktif adalah mode gelap.
+bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+
+/// Warna teks utama: navy di mode terang, putih kebiruan di mode gelap.
+Color inkOf(BuildContext c) => isDark(c) ? const Color(0xFFF8FAFC) : ink;
+
+/// Warna teks sekunder (tanggal, penulis, catatan kecil).
+Color mutedOf(BuildContext c) =>
+    isDark(c) ? const Color(0xFF94A3B8) : Colors.black54;
+
+/// Warna latar kartu berita.
+Color cardOf(BuildContext c) => isDark(c) ? _darkCard : Colors.white;
+
 void notice(BuildContext c, Object x) => ScaffoldMessenger.of(
   c,
 ).showSnackBar(SnackBar(content: Text('$x'.replaceFirst('Exception: ', ''))));
+
 Future<bool> confirm(BuildContext c, String title, String text) async =>
     await showDialog<bool>(
       context: c,
@@ -41,6 +68,58 @@ Future<bool> confirm(BuildContext c, String title, String text) async =>
       ),
     ) ??
     false;
+
+/// Panel pengaturan tampilan (bagian mode saja untuk tahap ini).
+Future<void> showDisplaySettings(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Tampilan',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 18),
+                const Text('Mode', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode_outlined),
+                        label: Text('Terang'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode_outlined),
+                        label: Text('Gelap'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.brightness_auto_outlined),
+                        label: Text('Sistem'),
+                      ),
+                    ],
+                    selected: {settings.themeMode},
+                    onSelectionChanged: (s) => settings.setThemeMode(s.first),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
 
 class NewsImage extends StatelessWidget {
   final String url;
@@ -98,7 +177,7 @@ class NewsCard extends StatelessWidget {
   const NewsCard(this.article, this.onTap, {super.key, this.featured = false});
   @override
   Widget build(BuildContext context) => Card(
-    color: Colors.white,
+    color: cardOf(context),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
@@ -110,7 +189,7 @@ class NewsCard extends StatelessWidget {
                 children: [
                   NewsImage(str(article['image_url']), height: 210),
                   const SizedBox(height: 12),
-                  info(),
+                  info(context),
                 ],
               )
             : Row(
@@ -121,13 +200,14 @@ class NewsCard extends StatelessWidget {
                     child: NewsImage(str(article['image_url']), height: 104),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(child: info()),
+                  Expanded(child: info(context)),
                 ],
               ),
       ),
     ),
   );
-  Widget info() => Column(
+
+  Widget info(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
@@ -147,13 +227,13 @@ class NewsCard extends StatelessWidget {
         style: TextStyle(
           fontSize: featured ? 23 : 16,
           fontWeight: FontWeight.w800,
-          color: ink,
+          color: inkOf(context),
         ),
       ),
       const SizedBox(height: 8),
       Text(
         '${article['author']} • ${str(article['created_at']).split(' ').first}',
-        style: const TextStyle(fontSize: 11, color: Colors.black54),
+        style: TextStyle(fontSize: 11, color: mutedOf(context)),
       ),
       const SizedBox(height: 6),
       Text(
