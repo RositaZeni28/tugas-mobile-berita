@@ -70,16 +70,45 @@ class _AuthPageState extends State<AuthPage> {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.newspaper_rounded,
-                          size: 44,
-                          color: Colors.white,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Icon(
+                              Icons.newspaper_rounded,
+                              size: 44,
+                              color: Colors.white,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: ClipOval(
+                                child: Image.network(
+                                  'https://awscdn.detik.net.id/detikcomasset/logo/detikcom.png',
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: Icon(
+                                      Icons.public,
+                                      size: 24,
+                                      color: ink,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(height: 26),
-                        Text(
+                        const SizedBox(height: 26),
+                        const Text(
                           'NewsHub.',
                           style: TextStyle(
                             fontSize: 38,
@@ -88,8 +117,8 @@ class _AuthPageState extends State<AuthPage> {
                             letterSpacing: -1.5,
                           ),
                         ),
-                        SizedBox(height: 7),
-                        Text(
+                        const SizedBox(height: 7),
+                        const Text(
                           'Baca lebih luas. Ceritakan lebih banyak.',
                           style: TextStyle(color: Colors.white70, fontSize: 15),
                         ),
