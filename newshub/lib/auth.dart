@@ -13,13 +13,15 @@ class _AuthPageState extends State<AuthPage> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(),
       email = TextEditingController(),
-      pass = TextEditingController();
-  bool register = false, busy = false, hidden = true;
+      pass = TextEditingController(),
+      confirmPass = TextEditingController();
+  bool register = false, busy = false, hidden = true, hiddenConfirm = true;
   @override
   void dispose() {
     name.dispose();
     email.dispose();
     pass.dispose();
+    confirmPass.dispose();
     super.dispose();
   }
 
@@ -33,6 +35,7 @@ class _AuthPageState extends State<AuthPage> {
         setState(() {
           register = false;
           pass.clear();
+          confirmPass.clear();
         });
         notice(context, 'Akun berhasil dibuat. Silakan masuk.');
       } else {
@@ -181,6 +184,33 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     validator: (s) =>
                         (s ?? '').length < 8 ? 'Minimal 8 karakter' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: confirmPass,
+                    obscureText: hiddenConfirm,
+                    decoration: InputDecoration(
+                      labelText: 'Konfirmasi Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        onPressed: () =>
+                            setState(() => hiddenConfirm = !hiddenConfirm),
+                        icon: Icon(
+                          hiddenConfirm
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ),
+                    validator: (s) {
+                      if ((s ?? '').isEmpty) {
+                        return 'Masukkan konfirmasi password';
+                      }
+                      if (s != pass.text) {
+                        return 'Password tidak cocok';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 22),
                   FilledButton(
