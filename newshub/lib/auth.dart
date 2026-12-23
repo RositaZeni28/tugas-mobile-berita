@@ -70,26 +70,47 @@ class _AuthPageState extends State<AuthPage> {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.newspaper_rounded,
                           size: 44,
                           color: Colors.white,
                         ),
-                        SizedBox(height: 26),
-                        Text(
-                          'NewsHub.',
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: -1.5,
-                          ),
+                        const SizedBox(height: 26),
+                        Row(
+                          children: [
+                            const Flexible(
+                              child: Text(
+                                'NewsHub.',
+                                style: TextStyle(
+                                  fontSize: 38,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: -1.5,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.network(
+                                'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=300',
+                                width: 56,
+                                height: 56,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.image_outlined,
+                                  color: Colors.white70,
+                                  size: 40,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(height: 7),
-                        Text(
+                        const SizedBox(height: 7),
+                        const Text(
                           'Baca lebih luas. Ceritakan lebih banyak.',
                           style: TextStyle(color: Colors.white70, fontSize: 15),
                         ),
@@ -242,9 +263,11 @@ class _ProfilePageState extends State<ProfilePage> {
     if (value == null || !mounted) return;
     setState(() => busy = true);
     try {
-      final r = await api.request('PUT', 'profile', body: {'name': value});
-      api.user = Map<String, dynamic>.from(r['data'] as Map);
-      if (mounted) notice(context, 'Profil diperbarui');
+      await api.updateProfile(value);
+      if (mounted) {
+        setState(() {});
+        notice(context, 'Profil diperbarui');
+      }
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
