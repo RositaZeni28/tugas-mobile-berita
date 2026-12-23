@@ -13,13 +13,15 @@ class _AuthPageState extends State<AuthPage> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(),
       email = TextEditingController(),
-      pass = TextEditingController();
-  bool register = false, busy = false, hidden = true;
+      pass = TextEditingController(),
+      confirmPass = TextEditingController();
+  bool register = false, busy = false, hidden = true, hiddenConfirm = true;
   @override
   void dispose() {
     name.dispose();
     email.dispose();
     pass.dispose();
+    confirmPass.dispose();
     super.dispose();
   }
 
@@ -33,6 +35,7 @@ class _AuthPageState extends State<AuthPage> {
         setState(() {
           register = false;
           pass.clear();
+          confirmPass.clear();
         });
         notice(context, 'Akun berhasil dibuat. Silakan masuk.');
       } else {
@@ -73,41 +76,49 @@ class _AuthPageState extends State<AuthPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.newspaper_rounded,
-                          size: 44,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(height: 26),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Flexible(
-                              child: Text(
-                                'NewsHub.',
-                                style: TextStyle(
-                                  fontSize: 38,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: -1.5,
-                                ),
-                              ),
+                            const Icon(
+                              Icons.newspaper_rounded,
+                              size: 44,
+                              color: Colors.white,
                             ),
-                            const SizedBox(width: 14),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Image.network(
-                                'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=300',
-                                width: 56,
-                                height: 56,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.image_outlined,
-                                  color: Colors.white70,
-                                  size: 40,
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: ClipOval(
+                                child: Image.network(
+                                  'https://awscdn.detik.net.id/detikcomasset/logo/detikcom.png',
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: Icon(
+                                      Icons.public,
+                                      size: 24,
+                                      color: ink,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 26),
+                        const Text(
+                          'NewsHub.',
+                          style: TextStyle(
+                            fontSize: 38,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -1.5,
+                          ),
                         ),
                         const SizedBox(height: 7),
                         const Text(
@@ -173,6 +184,33 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     validator: (s) =>
                         (s ?? '').length < 8 ? 'Minimal 8 karakter' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: confirmPass,
+                    obscureText: hiddenConfirm,
+                    decoration: InputDecoration(
+                      labelText: 'Konfirmasi Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        onPressed: () =>
+                            setState(() => hiddenConfirm = !hiddenConfirm),
+                        icon: Icon(
+                          hiddenConfirm
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ),
+                    validator: (s) {
+                      if ((s ?? '').isEmpty) {
+                        return 'Masukkan konfirmasi password';
+                      }
+                      if (s != pass.text) {
+                        return 'Password tidak cocok';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 22),
                   FilledButton(

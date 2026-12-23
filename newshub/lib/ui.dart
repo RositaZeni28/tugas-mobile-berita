@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'settings.dart';
 
-const ink = Color(0xFF14213D);
-const blue = Color.fromARGB(255, 235, 37, 192);
-const paper = Color(0xFFF1F5F9);
-const _darkBg = Color(0xFF0F172A);
-const _darkCard = Color(0xFF1E293B);
+const ink = Color(0xFF0B3D2E);
+const blue = Color(0xFF16A34A);
+const paper = Color(0xFFF1F7F2);
+const _darkBg = Color(0xFF0B1512);
+const _darkCard = Color(0xFF16302A);
 
 /// Membuat tema terang atau gelap dari satu fungsi yang sama.
 ThemeData buildTheme(Brightness brightness) {
