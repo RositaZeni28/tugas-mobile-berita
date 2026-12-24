@@ -301,9 +301,11 @@ class _ProfilePageState extends State<ProfilePage> {
     if (value == null || !mounted) return;
     setState(() => busy = true);
     try {
-      final r = await api.request('PUT', 'profile', body: {'name': value});
-      api.user = Map<String, dynamic>.from(r['data'] as Map);
-      if (mounted) notice(context, 'Profil diperbarui');
+      await api.updateProfile(value);
+      if (mounted) {
+        setState(() {});
+        notice(context, 'Profil diperbarui');
+      }
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {

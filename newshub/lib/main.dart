@@ -10,7 +10,7 @@ import 'settings.dart';
 Future<void> main() async {
   // Wajib dipanggil sebelum kode yang memakai plugin (SharedPreferences).
   WidgetsFlutterBinding.ensureInitialized();
-  await settings.load();
+  await Future.wait([settings.load(), api.restoreSession()]);
   runApp(const NewsHub());
 }
 
@@ -74,9 +74,17 @@ class _HubState extends State<Hub> {
 
     if (api.admin) {
       add(const Dashboard(), Icons.dashboard_outlined, 'Dashboard');
-      add(const ManagePage('articles'), Icons.newspaper, 'Berita');
+      add(
+        ManagePage('articles', openArticle: openArticle),
+        Icons.newspaper,
+        'Berita',
+      );
       add(const ManagePage('categories'), Icons.category_outlined, 'Kategori');
-      add(const ManagePage('moderation'), Icons.chat_bubble_outline, 'Komentar');
+      add(
+        ManagePage('moderation', openArticle: openArticle),
+        Icons.fact_check_outlined,
+        'Moderasi',
+      );
       add(ProfilePage(changed: changed), Icons.person_outline, 'Profil');
     } else {
       add(ReaderPage(openArticle: openArticle), Icons.home_outlined, 'Beranda');
@@ -122,7 +130,7 @@ class _HubState extends State<Hub> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Tampilan',
+            tooltip: 'Tampilan & Ukuran Teks',
             onPressed: () => showDisplaySettings(context),
             icon: const Icon(Icons.tune),
           ),

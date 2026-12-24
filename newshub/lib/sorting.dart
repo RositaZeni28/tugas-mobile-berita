@@ -5,6 +5,7 @@ import 'api.dart';
 const sortOptions = [
   'Terbaru',
   'Terlama',
+  'Paling banyak dibaca',
   'Paling disukai',
   'Paling dikomentari',
   'Judul A-Z',
@@ -22,6 +23,11 @@ List<Json> sortArticles(List<Json> list, String sort) {
   switch (sort) {
     case 'Terlama':
       out.sort((a, b) => _newestFirst(b, a));
+    case 'Paling banyak dibaca':
+      out.sort((a, b) {
+        final c = number(b['views']).compareTo(number(a['views']));
+        return c != 0 ? c : _newestFirst(a, b);
+      });
     case 'Paling disukai':
       out.sort((a, b) {
         final c = number(b['likes']).compareTo(number(a['likes']));
@@ -29,15 +35,28 @@ List<Json> sortArticles(List<Json> list, String sort) {
       });
     case 'Paling dikomentari':
       out.sort((a, b) {
-        final c = number(b['comment_count']).compareTo(number(a['comment_count']));
+        final c = number(
+          b['comment_count'],
+        ).compareTo(number(a['comment_count']));
         return c != 0 ? c : _newestFirst(a, b);
       });
     case 'Judul A-Z':
       out.sort(
-        (a, b) => str(a['title']).toLowerCase().compareTo(str(b['title']).toLowerCase()),
+        (a, b) => str(
+          a['title'],
+        ).toLowerCase().compareTo(str(b['title']).toLowerCase()),
       );
     default:
-      out.sort(_newestFirst);
+      out.sort((a, b) {
+        final ha = a['is_headline'] == true || number(a['is_headline']) == 1
+            ? 1
+            : 0;
+        final hb = b['is_headline'] == true || number(b['is_headline']) == 1
+            ? 1
+            : 0;
+        if (ha != hb) return hb.compareTo(ha);
+        return _newestFirst(a, b);
+      });
   }
   return out;
 }
