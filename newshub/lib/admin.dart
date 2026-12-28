@@ -143,41 +143,46 @@ class _DashboardState extends State<Dashboard> {
               ),
             ],
           ),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.25,
-            children: List.generate(keys.length, (i) {
-              final isAlert = keys[i] == 'flagged_comments' && flagged > 0;
-              return Card(
-                color: isAlert
-                    ? Colors.orange.withValues(alpha: 0.14)
-                    : cardOf(context),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        icons[i],
-                        color: isAlert ? Colors.orange : blue,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth > 680;
+              return GridView.count(
+                crossAxisCount: wide ? 4 : 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: wide ? 1.45 : 1.25,
+                children: List.generate(keys.length, (i) {
+                  final isAlert = keys[i] == 'flagged_comments' && flagged > 0;
+                  return Card(
+                    color: isAlert
+                        ? Colors.orange.withValues(alpha: 0.14)
+                        : cardOf(context),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            icons[i],
+                            color: isAlert ? Colors.orange : blue,
+                          ),
+                          Text(
+                            '${number(data[keys[i]])}',
+                            style: TextStyle(
+                              fontSize: 27,
+                              fontWeight: FontWeight.w900,
+                              color: isAlert ? Colors.orange : null,
+                            ),
+                          ),
+                          Text(labels[i]),
+                        ],
                       ),
-                      Text(
-                        '${number(data[keys[i]])}',
-                        style: TextStyle(
-                          fontSize: 27,
-                          fontWeight: FontWeight.w900,
-                          color: isAlert ? Colors.orange : null,
-                        ),
-                      ),
-                      Text(labels[i]),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }),
               );
-            }),
+            },
           ),
         ],
       );
